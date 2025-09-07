@@ -5,6 +5,7 @@ import com.hdfclife.api_gateway.api_gateway.dto.GenericProxyResponse;
 import com.hdfclife.api_gateway.api_gateway.dto.LoginRequest;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,7 +31,8 @@ public class GatewayController {
     @RateLimiter(name = "authRateLimiter", fallbackMethod = "rateLimiterFallback")
     @CircuitBreaker(name = "authCircuitBreaker", fallbackMethod = "circuitBreakerFallback")
     // CHANGED: The return type is now more specific.
-    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> login(@Valid  @RequestBody LoginRequest loginRequest) {
+        logger.info("Gateway has validated and is now forwarding login request for user: {}", loginRequest.getUsername());
         logger.info("Gateway forwarding login request for user: {}", loginRequest.getUsername());
         String loginUrl = authServiceUrl + "/login";
 
